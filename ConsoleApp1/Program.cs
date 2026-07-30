@@ -77,7 +77,11 @@ public class Manager : Employer
         coffe_count = 20;
         pages_count = 200;
     }
-
+    public void update_manager()
+    {
+        rang++;
+        Salary = 50000m;
+    }
 }
 
 public class Marketer : Employer
@@ -232,7 +236,26 @@ class Department
                 }
             case 3:
                 {
-
+                    int count1=0;
+                    int count2=0;
+                    foreach (Employer employer in employers)
+                        if (employer is Manager && employer.rang == 1)
+                            count1++;
+                        else if (employer is Manager && employer.rang == 2)
+                            count2++;
+                    count1 = (count1 + 1) / 2;
+                    count2 = (count2 + 1) / 2;
+                    foreach (Employer employer in employers)
+                        if (employer is Manager && employer.rang ==1&&count1>0)
+                        {
+                            count1++;
+                            ((Manager)employer).update_manager();
+                        }               
+                    else if (employer is Manager && employer.rang == 2 && count2 > 0)
+                        {
+                            count2++;
+                            ((Manager)employer).update_manager();
+                        }
                     break;
                 }
         }
