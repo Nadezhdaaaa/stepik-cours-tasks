@@ -92,12 +92,6 @@ public class Analyst : Employer
 }
 class Department
 {
-    public static  int all_departments_emloyers =0;
-    public static int all_departments_coffee =0;
-    public static  decimal all_departments_salary =0;
-    public static int all_departments_pages =0;
-
-
     public string department_name;
     public int count_emloyers;
     public decimal amount_salary;
@@ -105,6 +99,11 @@ class Department
     public int amount_pages;
     public List<Employer> employers;
 
+    public Department()
+    {
+        employers = new List<Employer>();
+        department_name = "Всего";
+    }
     public Department(string info)
     {
 
@@ -141,23 +140,18 @@ class Department
             Add_emp(emp_rang, name_emp, true);
         }
 
-        this.count_emloyers = employers.Count;
-        this.amount_salary = 0;
-        this.amount_coffee = 0;
-        this.amount_pages = 0;
 
+    }
+
+    public void Update_dep()
+    {
+        count_emloyers = employers.Count;
         foreach (Employer employer1 in employers)
         {
             amount_coffee += employer1.coffe_count;
             amount_pages += employer1.pages_count;
             amount_salary += employer1.Salary;
         }
-
-        all_departments_emloyers += count_emloyers;
-        all_departments_coffee += amount_coffee;
-        all_departments_salary += amount_salary;
-        all_departments_pages += amount_pages;
-
     }
 
     public void Add_emp( int rang_employer, string name_employer, bool is_boss)
@@ -177,6 +171,7 @@ class Department
 
     public void department_info()
     {
+        Update_dep();
         string first_row = "Департамент     Сотрудников     Тугрики     Кофе     Страницы     Тугр./стр.";
         var employer_info = new StringBuilder(department_name);
         int i = employer_info.Length;
@@ -203,32 +198,6 @@ class Department
 
 
     }
-    public static void all_departments_info()
-    {
-        string first_row = "Департамент     Сотрудников     Тугрики     Кофе     Страницы     Тугр./стр.";
-        var employer_info = new StringBuilder("Всего");
-        int i = employer_info.Length;
-        while (i++ < first_row.IndexOf("Сотрудников"))
-            employer_info.Append(" ");
-        employer_info.Append(all_departments_emloyers.ToString());
-        i = employer_info.Length;
-        while (i++ < first_row.IndexOf("Тугрики"))
-            employer_info.Append(" ");
-        employer_info.Append(all_departments_salary.ToString(CultureInfo.InvariantCulture));
-        i = employer_info.Length;
-        while (i++ < first_row.IndexOf("Кофе"))
-            employer_info.Append(" ");
-        employer_info.Append(all_departments_coffee.ToString());
-        i = employer_info.Length;
-        while (i++ < first_row.IndexOf("Страницы"))
-            employer_info.Append(" ");
-        employer_info.Append(all_departments_pages.ToString());
-        i = employer_info.Length;
-        while (i++ < first_row.IndexOf("Тугр./стр."))
-            employer_info.Append(" ");
-        employer_info.Append(Math.Round(all_departments_salary / all_departments_pages, 2, MidpointRounding.AwayFromZero).ToString("0.##", CultureInfo.InvariantCulture));
-        Console.WriteLine(employer_info.ToString());
-    }
 
 }
 
@@ -252,12 +221,14 @@ class Program
         Console.WriteLine();
 
         List<Department> departments= new List<Department>(4);
+        Department all_deps=new Department();
         //создание департаментов
         for (int j = 0; j < input_data.Count; j++)
         {
             Department dep =new Department(input_data[j]);
             departments.Add(dep);
             dep.department_info();
+            all_deps.employers.AddRange(dep.employers);
         }
             
 
@@ -266,7 +237,7 @@ class Program
         Console.WriteLine();
 
         //строка общего отчета
-        Department.all_departments_info();
+        all_deps.department_info();
 
 
     }
