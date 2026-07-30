@@ -82,7 +82,14 @@ public class Manager : Employer
 
         rang++;
         if (is_boss)
-            Salary = Math.Round(50000m * 1.5m, MidpointRounding.AwayFromZero);
+            switch (rang)
+            {
+                case 1: Salary = Math.Round(50000m * 1.5m, MidpointRounding.AwayFromZero); break;
+                case 2: Salary = Math.Round(50000m * 1.5m * 1.25m, MidpointRounding.AwayFromZero); break;
+                case 3: Salary = Math.Round(50000m * 1.5m * 1.5m, MidpointRounding.AwayFromZero); break;
+
+            }
+
         else
             Salary = 50000m;
     }
