@@ -79,8 +79,12 @@ public class Manager : Employer
     }
     public void update_manager()
     {
+
         rang++;
-        Salary = 50000m;
+        if (is_boss)
+            Salary = Math.Round(50000m * 1.5m, MidpointRounding.AwayFromZero);
+        else
+            Salary = 50000m;
     }
 }
 
@@ -218,9 +222,27 @@ class Department
                     foreach (Employer employer in employers)
                             if (employer is Analyst)
                                 {
-                                    employer.Salary = 110000m;
-                                    employer.coffe_count = 75;
-                                if (new_boss==null || employer.rang >= new_boss.rang)
+                                    
+                            if (employer.is_boss)
+                            {
+                                switch(employer.rang)
+                                {
+                                    case 1: employer.Salary = Math.Round(110000m * 1.5m, MidpointRounding.AwayFromZero); break;
+                                    case 2: employer.Salary = Math.Round(110000m * 1.5m*1.25m, MidpointRounding.AwayFromZero); break;
+                                    case 3: employer.Salary = Math.Round(110000m * 1.5m*1.5m, MidpointRounding.AwayFromZero); break;
+
+                                }
+                                
+                                
+                                employer.coffe_count = 75 * 2;
+                            }           
+                            else
+                               { 
+                                employer.Salary = 110000m;
+                                employer.coffe_count = 75;
+                                }
+                            
+                                if ((new_boss==null || employer.rang > new_boss.rang)&&!employer.is_boss)
                                     new_boss = employer;
                                 }
                     foreach (Employer employer in employers)
@@ -248,12 +270,12 @@ class Department
                     foreach (Employer employer in employers)
                         if (employer is Manager && employer.rang ==1&&count1>0)
                         {
-                            count1++;
+                            count1--;
                             ((Manager)employer).update_manager();
                         }               
                     else if (employer is Manager && employer.rang == 2 && count2 > 0)
                         {
-                            count2++;
+                            count2--;
                             ((Manager)employer).update_manager();
                         }
                     break;
