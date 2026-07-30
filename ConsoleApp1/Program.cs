@@ -10,7 +10,6 @@ using static System.Net.Mime.MediaTypeNames;
 
 public class Employer
 {
-    //protected string job;
     protected decimal salary;
     public decimal Salary
     {
@@ -21,7 +20,8 @@ public class Employer
                 salary = Math.Round(value * 1.25m, MidpointRounding.AwayFromZero);
             else if (rang == 3 && is_boss == false)
                 salary = Math.Round(value * 1.5m, MidpointRounding.AwayFromZero);
-            else salary = Math.Round(value, MidpointRounding.AwayFromZero);
+            else salary = value;
+            
         }
     }
     public int coffe_count;
@@ -40,6 +40,30 @@ public class Employer
         Salary = Math.Round(salary * 1.5m, MidpointRounding.AwayFromZero);
         coffe_count *= 2;
         pages_count = 0;
+    }
+
+    public void unboss()
+    {
+        is_boss = false;
+        if (this is Manager)
+        {
+            Salary = 50000m;
+            coffe_count = 20;
+            pages_count = 200;
+        }
+        else if(this is Marketer)
+        {
+            Salary = 40000m;
+            coffe_count = 15;
+            pages_count = 150;
+        }
+        else if (this is Engineer)
+        {
+            Salary = 20000m;
+            coffe_count = 5;
+            pages_count = 50;
+        }
+
     }
 
 }
@@ -76,6 +100,7 @@ public class Engineer : Employer
         coffe_count = 5;
         pages_count = 50;
     }
+
 
 }
 
@@ -143,17 +168,6 @@ class Department
 
     }
 
-    public void Update_dep()
-    {
-        count_emloyers = employers.Count;
-        foreach (Employer employer1 in employers)
-        {
-            amount_coffee += employer1.coffe_count;
-            amount_pages += employer1.pages_count;
-            amount_salary += employer1.Salary;
-        }
-    }
-
     public void Add_emp( int rang_employer, string name_employer, bool is_boss)
     {
         Employer employer = new Employer(rang_employer);
@@ -169,6 +183,73 @@ class Department
         employers.Add(employer);
     }
 
+    public void Solution(int s_num)
+    {
+        switch(s_num)
+        {
+            case 1:
+                {
+                    List<Employer> engineers = new List<Employer>();
+
+                    foreach (Employer employer in employers)
+                        if (employer is Engineer)
+                            engineers.Add(employer);
+
+                    int e_count = (engineers.Count * 4+9)/ 10;
+                    //e_count = Math.Round(e_count*0.4);
+                    engineers.Sort((e1, e2) => e1.rang.CompareTo(e2.rang));
+                    foreach (Employer employer in engineers)
+                        if ( !employer.is_boss && e_count > 0)
+                        {
+                            employers.Remove(employer);
+                            e_count--;
+                        }             
+                    break;
+                }
+            case 2:
+                {
+                    List<Employer> analysts = new List<Employer>();
+                    Employer new_boss=null;
+                    //повышение зп всем аналитикам
+                    foreach (Employer employer in employers)
+                            if (employer is Analyst)
+                                {
+                                    employer.Salary = 110000m;
+                                    employer.coffe_count = 75;
+                                if (new_boss==null || employer.rang >= new_boss.rang)
+                                    new_boss = employer;
+                                }
+                    foreach (Employer employer in employers)
+                        if(employer.is_boss)
+                        {
+                            if (!(employer is Analyst) && new_boss!=null)
+                            {                            
+                                new_boss.boss();
+                                employer.unboss();
+                            }
+                        }       
+                    break;
+                }
+            case 3:
+                {
+
+                    break;
+                }
+        }
+        
+    }
+
+
+    public void Update_dep()
+    {
+        count_emloyers = employers.Count;
+        foreach (Employer employer1 in employers)
+        {
+            amount_coffee += employer1.coffe_count;
+            amount_pages += employer1.pages_count;
+            amount_salary += employer1.Salary;
+        }
+    }
     public void department_info()
     {
         Update_dep();
@@ -196,7 +277,6 @@ class Department
         employer_info.Append(Math.Round(amount_salary / amount_pages, 2, MidpointRounding.AwayFromZero).ToString("0.##", CultureInfo.InvariantCulture));
         Console.WriteLine(employer_info.ToString());
 
-
     }
 
 }
@@ -204,10 +284,9 @@ class Department
 class Program
 {
    
-
-
     static void Main(string[] args)
     {
+        int solution_num = int.Parse(Console.ReadLine());
         //ввод данных
         List<string> input_data = new List<string>(4);
         for (int j = 0; j < 4; j++)
@@ -227,8 +306,9 @@ class Program
         {
             Department dep =new Department(input_data[j]);
             departments.Add(dep);
-            dep.department_info();
+            dep.Solution(solution_num);
             all_deps.employers.AddRange(dep.employers);
+            dep.department_info();
         }
             
 
@@ -239,8 +319,6 @@ class Program
         //строка общего отчета
         all_deps.department_info();
 
-
     }
-
 
 }
