@@ -90,8 +90,18 @@ public class Analyst : Employer
     }
 
 }
+class Department
+{
+    public string department_name;
+    public int count_emloyers;
+    public decimal amount_salary;
+    public int amount_coffee;
+    public int amount_pages;
+    public List<Employer> employers;
 
 
+
+}
 
 class Program
 {
